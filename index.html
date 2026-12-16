@@ -290,31 +290,54 @@ const TPL_NAMES={music:['Poserbox','Playlist Senja','Lo-fi Room','Retro Mix','Ch
 news:['Daily Smile','Morning Post','Gossip Gazette','Weekend Times','Breaking Love','Front Page','The Herald','Evening Echo','Pop Chronicle','Sunday Scoop'],
 cinema:['Now Showing','Blockbuster','Golden Reel','Premiere Night','Classic Film','Director Cut','Silver Screen','Matinee','Film Festival','Cult Classic','Premium Seat','Red Carpet','Movie Marathon','Indie Reel','Final Cut'],
 netflix:['Watch Together','Binge Night','Season Finale','Continue Watching','Top Picks','Trending Now','Movie Night','New Series','Weekend Watch','Coming Soon','Originals','Popcorn Time','Kids Choice','Marathon Mode','Premiere']};
-const TPL_PAL={music:[['#5b5b5e','#f4f4f4','#ffffff'],['#1c1c20','#f4f4f4','#1db954'],['#2c3e50','#ecf0f1','#f39c12'],['#3d2b56','#f5e6ff','#ff7ab6']],
-news:[['#f4efe3','#1b1b1b','#b3261e'],['#efe9d8','#222222','#1a4f8b'],['#f7f5ee','#101010','#8a6d1e'],['#eee6d6','#2a1d10','#7a2e1a']],
-cinema:[['#6b0f14','#ffe6b3','#ffc857'],['#1d1d2b','#f2f2f2','#e0b84c'],['#3b0d1e','#ffd9c2','#ff7a59'],['#0f2a2a','#e9fff9','#8be9c8']],
-netflix:[['#0d0d0d','#ffffff','#e50914'],['#111827','#f9fafb','#e50914'],['#1a0b0b','#fff3f0','#ff3d3d'],['#0a0a14','#ffffff','#f5a524']]};
-const TPL_ALL=[];for(const k of Object.keys(TPL_NAMES))TPL_NAMES[k].forEach((nm,i)=>{const [bg,ink,acc]=TPL_PAL[k][i%4];
- const cat={music:'Musik',news:'Koran',cinema:'Bioskop',netflix:'Netflix'}[k];TPL_ALL.push({id:'t'+k+i,name:nm,c:cat,tpl:k,bg,ink,acc,title:nm.toUpperCase(),st:'x'})});
+const TPL_PAL={music:[['#5b5b5e','#f4f4f4','#ffffff'],['#121212','#f4f4f4','#1db954'],['#2c3e50','#ecf0f1','#f39c12'],['#3d2b56','#f5e6ff','#ff7ab6'],['#f1e9dc','#2a2420','#c0392b'],['#0e2a47','#e8f1ff','#4fc3f7']],
+news:[['#f4efe3','#1b1b1b','#b3261e'],['#efe9d8','#222222','#1a4f8b'],['#f7f5ee','#101010','#8a6d1e'],['#eee6d6','#2a1d10','#7a2e1a'],['#e9e4d4','#14213d','#fca311'],['#fdf6e3','#073642','#cb4b16']],
+cinema:[['#6b0f14','#ffe6b3','#ffc857'],['#1d1d2b','#f2f2f2','#e0b84c'],['#3b0d1e','#ffd9c2','#ff7a59'],['#0f2a2a','#e9fff9','#8be9c8'],['#14110f','#f5e7c8','#d4a017'],['#20123a','#efe6ff','#b388ff']],
+netflix:[['#0d0d0d','#ffffff','#e50914'],['#111827','#f9fafb','#e50914'],['#1a0b0b','#fff3f0','#ff3d3d'],['#0a0a14','#ffffff','#f5a524'],['#141414','#e5e5e5','#46d369'],['#0b132b','#ffffff','#5bc0be']]};
+/* Tiap kategori punya beberapa model tata letak (v); template dengan model sama dibedakan warna, font, gaya border foto, dan pola latar */
+const TPL_NV={music:8,news:5,cinema:6,netflix:6},TPL_FN=['Outfit,sans-serif','Georgia,serif','"Space Grotesk",sans-serif','"Playfair Display",serif','"Chakra Petch",sans-serif','Bangers,cursive'],TPL_PH=['round','sharp','thick','none','round','sharp'];
+const TPL_ALL=[];for(const k of Object.keys(TPL_NAMES))TPL_NAMES[k].forEach((nm,i)=>{const nv=TPL_NV[k],v=i%nv,r=Math.floor(i/nv),[bg,ink,acc]=TPL_PAL[k][(v+r*2)%6];
+ TPL_ALL.push({id:'t'+k+i,name:nm,c:{music:'Musik',news:'Koran',cinema:'Bioskop',netflix:'Netflix'}[k],tpl:k,v,bg,ink,acc,title:nm.toUpperCase(),st:'x',
+  fnt:k==='news'?TPL_FN[1+(i%2)*2]:TPL_FN[(i*5+r)%6],ph:TPL_PH[(i+r)%6],pt:[null,'dots','grid','stripe',null,'check'][(i*7+r)%6],pb:['#ffffff',acc,'#ffffff',ink][(i+r)%4]})});
 builtin.push(...TPL_ALL);
-function tplDraw(x,f,W,H,m,foot){const y=H-foot,t=S.cap||f.title,ac=f.acc,ink=f.ink;x.textAlign='left';
- if(f.tpl==='music'){x.fillStyle=ink;x.font=`600 ${W*.035}px Outfit,sans-serif`;x.fillText(cfg.place.toUpperCase(),m,y+foot*.1);
-  x.font=`700 ${W*.058}px Outfit,sans-serif`;x.fillText(t.toUpperCase(),m,y+foot*.25,W-2*m);
-  x.fillStyle=ac;x.fillRect(m,y+foot*.4,W-2*m,4);x.beginPath();x.arc(m+(W-2*m)*.2,y+foot*.4+2,11,0,7);x.fill();
-  x.fillStyle=ink;x.beginPath();x.arc(W/2,y+foot*.72,W*.05,0,7);x.fill();x.fillStyle=f.bg;x.beginPath();x.moveTo(W/2-W*.016,y+foot*.72-W*.025);x.lineTo(W/2-W*.016,y+foot*.72+W*.025);x.lineTo(W/2+W*.026,y+foot*.72);x.fill();
-  x.fillStyle=ink;for(const dx of[-.2,.2]){x.beginPath();x.arc(W/2+dx*W,y+foot*.72,W*.012,0,7);x.fill()}}
- else if(f.tpl==='news'){x.textAlign='center';x.fillStyle=ink;x.font=`700 ${W*.085}px Georgia,serif`;x.fillText('THE '+t.toUpperCase(),W/2,y+foot*.2,W-2*m);
-  x.fillRect(m,y+foot*.27,W-2*m,4);x.font=`italic ${W*.035}px Georgia,serif`;x.fillText(cfg.place+' · Edisi Spesial',W/2,y+foot*.36);
-  x.fillStyle=ac;x.fillRect(m,y+foot*.42,W-2*m,W*.008);x.fillStyle=ink;for(let i=0;i<4;i++)x.fillRect(m,y+foot*(.52+i*.1),W-2*m,3)}
- else if(f.tpl==='cinema'){x.textAlign='center';x.fillStyle=ac;for(const sx of[m*.45,W-m*.45])for(let yy=0;yy<H;yy+=W*.06)x.fillRect(sx-8,yy,16,W*.03);
-  x.font=`800 ${W*.05}px "Arial Black",Arial,sans-serif`;x.fillText('NOW SHOWING',W/2,y+foot*.2);
-  x.fillStyle=ink;x.font=`800 ${W*.08}px "Arial Black",Arial,sans-serif`;x.fillText(t.toUpperCase(),W/2,y+foot*.5,W-2*m);
-  x.font=`400 ${W*.035}px Georgia,serif`;x.fillText(cfg.place+' · '+new Date().toLocaleDateString('id-ID'),W/2,y+foot*.8)}
- else{x.fillStyle=ac;x.fillRect(m,y+foot*.06,W*.1,W*.085);x.fillStyle='#fff';x.font=`900 ${W*.07}px "Arial Black",Arial,sans-serif`;x.textAlign='center';x.fillText('N',m+W*.05,y+foot*.06+W*.07);
-  x.textAlign='left';x.fillStyle=ink;x.font=`600 ${W*.035}px Outfit,sans-serif`;x.fillText('Sekarang menonton',m+W*.13,y+foot*.12);
-  x.font=`800 ${W*.06}px Outfit,sans-serif`;x.fillText(t,m,y+foot*.35,W-2*m);
-  x.fillStyle='#8888';x.fillRect(m,y+foot*.6,W-2*m,8);x.fillStyle=ac;x.fillRect(m,y+foot*.6,(W-2*m)*.35,8);
-  x.fillStyle=ink;x.font=`400 ${W*.032}px Outfit,sans-serif`;x.fillText(cfg.place,m,y+foot*.78)}}
+function tplDraw(x,f,W,H,m,foot){const y=H-foot,t=S.cap||f.title,ac=f.acc,ink=f.ink,F=f.fnt||'Outfit,sans-serif',v=f.v||0,k=f.tpl,pl=cfg.place,u=foot/100,s=W/600,w=W-2*m,
+ T=(q,a,b,sz,al,col,wt,fam,mw)=>{x.textAlign=al||'left';x.fillStyle=col||ink;x.font=`${wt||700} ${sz}px ${fam||F}`;x.fillText(q,a,y+b*u,mw||w)},
+ R=(col,a,b,c,d)=>{x.fillStyle=col;x.fillRect(a,y+b*u,c,d)},
+ C=(col,a,b,r)=>{x.fillStyle=col;x.beginPath();x.arc(a,y+b*u,r,0,7);x.fill()},
+ B=(col,a,b,c,d,r)=>{x.fillStyle=col;x.beginPath();x.roundRect(a,y+b*u,c,d*u,r);x.fill()},
+ tri=(col,cx,b,r)=>{x.fillStyle=col;x.beginPath();x.moveTo(cx-r*.6,y+b*u-r);x.lineTo(cx-r*.6,y+b*u+r);x.lineTo(cx+r,y+b*u);x.fill()},
+ date=new Date().toLocaleDateString('id-ID',{dateStyle:'long'});
+ if(k==='music'){
+  if(v===0){T(pl.toUpperCase(),m,10,20*s,'left',ink,600);T(t.toUpperCase(),m,28,34*s);R(ac,m,42,w,4);C(ac,m+w*.2,42+1.5,10*s);C(ink,W/2,72,26*s);tri(f.bg,W/2,72,12*s);C(ink,W/2-W*.2,72,7*s);C(ink,W/2+W*.2,72,7*s)}
+  else if(v===1){T('NOW PLAYING',m,12,18*s,'left',ac,700);T(t,m,34,40*s);T(pl,m,50,20*s,'left',ink,400);R('#8886',m,66,w,5);R(ac,m,66,w*.45,5);T('1:12',m,86,18*s,'left',ink,400);T('3:45',W-m,86,18*s,'right',ink,400);shape(x,'heart',W-m-14*s,y+30*u,14*s,ac)}
+  else if(v===2){const r=foot*.4,cx=W-m-r;C('#111',cx,50,r);x.strokeStyle='#555';x.lineWidth=2;for(let i=1;i<5;i++){x.beginPath();x.arc(cx,y+50*u,r*(.35+i*.12),0,7);x.stroke()}C(ac,cx,50,r*.3);C(f.bg,cx,50,r*.06);T(t,m,42,32*s,'left',ink,700,F,cx-r-2*m);T(pl,m,62,18*s,'left',ink,400,F,cx-r-2*m)}
+  else if(v===3){B(ac,m,8,w,84,16);B(f.bg,m+w*.08,16,w*.84,40,8);T(t,W/2,42,26*s,'center',ink,700,F,w*.78);C(f.bg,m+w*.3,76,16*s);C(f.bg,m+w*.7,76,16*s);C(ink,m+w*.3,76,5*s);C(ink,m+w*.7,76,5*s)}
+  else if(v===4){const n=24,bw=w/n;for(let i=0;i<n;i++){const hh=(.25+.75*Math.abs(Math.sin(i*1.7+1)))*foot*.38;x.fillStyle=i%3?ac:ink;x.fillRect(m+i*bw+2,y+foot*.95-hh,bw-4,hh)}T(t,m,22,36*s);T(pl,m,36,18*s,'left',ink,400)}
+  else if(v===5){T('♪ '+pl,m,12,18*s,'left',ink,400);R('#8885',m,24,w*.7,6);T(t,m,52,36*s,'left',ac);R('#8885',m,68,w*.5,6);R('#8885',m,80,w*.6,6)}
+  else if(v===6){T('FM '+(88+(t.length*7)%20+.1*(t.length%10)).toFixed(1),m,22,34*s);for(let i=0;i<=30;i++)R(ink,m+i*w/30,36,2,(i%5?12:22)*s);R(ac,m+w*.62,32,4,42*s);T(t,W/2,92,24*s,'center')}
+  else{C(ac,m+36*s,50,34*s);T('VOL.1',m+36*s,56,16*s,'center',f.bg,800);T(t,m+84*s,42,32*s,'left',ink,700,F,w-84*s);T(pl,m+84*s,64,18*s,'left',ink,400,F,w-84*s)}}
+ else if(k==='news'){
+  if(v===0){T('THE '+t.toUpperCase(),W/2,22,50*s,'center',ink,700,'Georgia,serif');R(ink,m,30,w,4);T(pl+' · Edisi Spesial',W/2,44,20*s,'center',ink,400);R(ac,m,50,w,6);for(let i=0;i<4;i++)R(ink,m,60+i*10,w,3)}
+  else if(v===1){T('EXTRA!',m,34,80*s,'left',ac,900,'Impact,"Arial Black",sans-serif');T(t,m,56,34*s);for(let i=0;i<3;i++){R(ink,m,66+i*9,w*.48,3);R(ink,m+w*.52,66+i*9,w*.48,3)}}
+  else if(v===2){R(ac,m,8,w,22*u);T('BREAKING NEWS',m+10*s,23,20*s,'left','#ffffff',800);T(t,m,52,40*s);T(pl+' · '+date,m,70,18*s,'left',ink,400);R(ink,m,78,w,3)}
+  else if(v===3){const cs=w*.06,gx=W-m-cs*5,gy=y+10*u;x.strokeStyle=ink;x.lineWidth=2;for(let r=0;r<5;r++)for(let c=0;c<5;c++){x.strokeRect(gx+c*cs,gy+r*cs,cs,cs);if((r*3+c*5)%7===0){x.fillStyle=ink;x.fillRect(gx+c*cs,gy+r*cs,cs,cs)}}
+   T(t,m,32,36*s,'left',ink,700,F,w*.6);T(pl,m,48,20*s,'left',ink,400,F,w*.6);for(let i=0;i<3;i++)R(ink,m,62+i*9,w*.6,3)}
+  else{x.strokeStyle=ink;x.lineWidth=4;x.strokeRect(m,y+8*u,w,84*u);x.lineWidth=1.5;x.strokeRect(m+8,y+8*u+8,w-16,84*u-16);T('EDISI '+new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'}).toUpperCase(),W/2,30,18*s,'center',ac,700);T(t,W/2,60,40*s,'center');T(pl,W/2,80,18*s,'center',ink,400)}}
+ else if(k==='cinema'){
+  if(v===0){for(let i=0;i<16;i++){C(i%2?ac:ink,m+i*w/15,8,6*s);C(i%2?ink:ac,m+i*w/15,94,6*s)}T('NOW SHOWING',W/2,34,26*s,'center',ac,800);T(t,W/2,64,44*s,'center');T(pl,W/2,84,18*s,'center',ink,400)}
+  else if(v===1){B(ac,m,10,w,80,14);C(f.bg,m,50,12*s);C(f.bg,m+w,50,12*s);x.setLineDash([8,6]);x.strokeStyle=f.bg;x.lineWidth=3;x.beginPath();x.moveTo(m+w*.72,y+14*u);x.lineTo(m+w*.72,y+86*u);x.stroke();x.setLineDash([]);
+   T('ADMIT ONE',m+w*.36,34,20*s,'center',f.bg,800,F,w*.6);T(t,m+w*.36,62,30*s,'center',f.bg,800,F,w*.62);T('No.'+(1000+t.length*37),m+w*.86,56,18*s,'center',f.bg,700,F,w*.24)}
+  else if(v===2){for(let i=0;i<8;i++)R(i%2?ink:ac,m+i*w/8,8,w/8,18*u);T('SCENE 01   TAKE 01',m,50,22*s,'left',ink,700);T(t,m,72,34*s);T(pl,m,90,16*s,'left',ink,400)}
+  else if(v===3){T(t,W/2,32,44*s,'center');R(ac,m+w*.3,40,w*.4,3);T('A '+pl.toUpperCase()+' PRODUCTION',W/2,58,16*s,'center',ac,700);T('DIRECTED BY YOU  ·  STARRING YOU',W/2,76,14*s,'center',ink,400);T(new Date().getFullYear()+' · RATED FUN',W/2,92,14*s,'center',ink,400)}
+  else if(v===4){R(ac,m,6,w,22*u);R(ac,m,74,w,22*u);for(let i=0;i<20;i++){R(f.bg,m+8+i*w/20,10,w/40,14*u);R(f.bg,m+8+i*w/20,78,w/40,14*u)}T(t,W/2,60,36*s,'center')}
+  else{shape(x,'star',W/2,y+28*u,44*s,ac);T(t,W/2,70,36*s,'center');T(pl,W/2,88,16*s,'center',ink,400)}}
+ else{
+  if(v===0){R(ac,m,6,W*.1,W*.085);T('N',m+W*.05,6+W*.07/u,W*.07,'center','#ffffff',900,'"Arial Black",Arial,sans-serif');T('Sekarang menonton',m+W*.13,12,20*s,'left',ink,600);T(t,m,35,36*s);R('#8888',m,60,w,8);R(ac,m,60,w*.35,8);T(pl,m,78,19*s,'left',ink,400)}
+  else if(v===1){T('#1',m,60,90*s,'left',ac,900,'Impact,"Arial Black",sans-serif',W*.28);T('Top 10 hari ini',m+W*.28,34,20*s,'left',ink,400);T(t,m+W*.28,62,32*s,'left',ink,800,F,w-W*.28);T(pl,m+W*.28,84,16*s,'left',ink,400,F,w-W*.28)}
+  else if(v===2){const a=w*.18,gp=(w-4*a)/3;for(let i=0;i<4;i++){B(['#e50914','#4fc3f7','#ffd166','#06d6a0'][i],m+i*(a+gp),18,a,a/u,14);C('#111111',m+i*(a+gp)+a*.3,18+a/u*.38,4*s);C('#111111',m+i*(a+gp)+a*.7,18+a/u*.38,4*s)}T('Siapa yang nonton?',W/2,64,18*s,'center',ink,400);T(t,W/2,82,28*s,'center');T(pl,W/2,96,14*s,'center',ink,400)}
+  else if(v===3){T('Episode 1',m,18,18*s,'left',ac,700);T(t,m,36,30*s);T('45m',W-m,36,18*s,'right',ink,400);R('#8886',m,42,w,3);T('Episode 2 · Behind the scenes',m,58,18*s,'left',ink,400);R('#8886',m,64,w,3);T('Episode 3 · Bloopers',m,80,18*s,'left',ink,400)}
+  else if(v===4){T(t,m,28,40*s);B('#ffffff',m,46,w*.42,30,10);tri('#111111',m+w*.07,61,9*s);T('Putar',m+w*.26,67,22*s,'center','#111111',800,F,w*.3);B('#6d6d6e',m+w*.46,46,w*.54,30,10);T('Info lainnya',m+w*.73,67,20*s,'center','#ffffff',700,F,w*.5);T(pl,m,92,15*s,'left',ink,400)}
+  else{x.strokeStyle=ink;x.lineWidth=2;x.strokeRect(W-m-150*s,y+4*u,150*s,22*u);T('Lewati intro',W-m-75*s,19,18*s,'center',ink,700,F,140*s);B('#000000aa',m+w*.1,40,w*.8,34,10);T(t,W/2,62,28*s,'center','#ffffff',700,F,w*.74);T(pl,W/2,90,16*s,'center',ink,400)}}}
 /* Frame musiman: muncul otomatis sesuai tanggal (kalender Hijriah untuk Ramadan, Idul Fitri, Idul Adha; bisa beda ±1 hari dari ketetapan pemerintah) */
 [['Tahun Baru','ny','#101a3d','#ffd86b','HAPPY NEW YEAR','star','#ffd86b'],['Natal','xmas','#0f5b3a','#ffffff','Merry Christmas','star','#ffffff','dots'],
 ['Valentine','val','#ffd1dc','#b0123f','Be Mine','heart','#e0245e'],['Kemerdekaan','ind','#d71920','#ffffff','Dirgahayu RI','star','#ffffff','stripe'],
@@ -498,10 +521,11 @@ async function render(f,n,shots,filter='Normal',s=1){
   for(let i=0;i<=12;i++)for(let j=0;j*q<=H;j++){if(f.pt==='dots'){x.beginPath();x.arc(i*q+(j%2)*q/2,j*q,q*.16,0,7);x.fill()}else if(f.pt==='grid')x.strokeRect(i*q,j*q,q,q);else if(f.pt==='check'){if((i+j)%2)x.fillRect(i*q,j*q,q,q)}else if(!j)x.fillRect(i*q,0,q/2,H)}}
  const cols=n>4?2:1,rows=Math.ceil(n/cols),m=W*.075,g=28,foot=card?340:260,h=(H-m-foot-g*(rows-1))/rows;
  if(f.st==='film'){x.fillStyle='#eee';for(let y=20;y<H;y+=70)for(const px of[m*.25,W-m*.75])x.fillRect(px,y,m*.5,38)}
+ const ph=f.ph,BW=ph==='none'?0:ph==='thick'?24:10,RO=!ph?24:ph==='sharp'?0:ph==='round'?54:10,RI=!ph?16:ph==='sharp'?0:ph==='round'?44:4;
  for(let i=0;i<n;i++){const im=await img(shots[i]),w=n%cols&&i===n-1?W-2*m:(W-2*m-g*(cols-1))/cols,px=m+(i%cols)*(w+g),py=m+Math.floor(i/cols)*(h+g);
-  if(f.st&&f.st!=='film'){x.fillStyle='#fff';x.beginPath();x.roundRect(px-10,py-10,w+20,h+20,24);x.fill()}
+  if(f.st&&f.st!=='film'&&BW){x.fillStyle=f.pb||'#fff';x.beginPath();x.roundRect(px-BW,py-BW,w+2*BW,h+2*BW,RO);x.fill()}
   const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;
-  x.save();x.beginPath();x.roundRect(px,py,w,h,f.st&&f.st!=='film'?16:0);x.clip();x.filter=FILTERS[filter];
+  x.save();x.beginPath();x.roundRect(px,py,w,h,f.st&&f.st!=='film'?RI:0);x.clip();x.filter=FILTERS[filter];
   x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,px,py,w,h);x.restore()}
  if(f.tpl){tplDraw(x,f,W,H,m,foot);if(f.png)x.drawImage(await img(f.png),0,0,W,H);return c}
  decorate(x,f,W,H);
