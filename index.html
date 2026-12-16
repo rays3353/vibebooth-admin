@@ -123,12 +123,19 @@ body.adm .scr,body.adm header,body.adm #print{display:none!important}body.adm di
 #review img{max-height:60dvh;max-width:90vw;border-radius:16px}#rvT{font:800 2rem Outfit,sans-serif}
 #pose{position:absolute;top:96px;left:130px;right:70px;text-align:center;font:700 2.6rem Caveat,cursive;text-shadow:0 2px 12px #000}
 #keyMsg{position:absolute;left:130px;bottom:150px;opacity:.8;margin:0}
+#homeBg{position:fixed;inset:0;z-index:-1}#homeBg[hidden]{display:none}#homeBg img,#homeBg video{width:100%;height:100%;object-fit:cover}#homeBg::after{content:'';position:absolute;inset:0;background:#0007}
+body.hasbg #home{color:#fff;text-shadow:0 2px 12px #000a}
+.tabnav{display:none}
+@media(max-width:800px){body.adm dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:12px 12px 0;margin:0}.tabc{display:none}.tabc.on{display:block;padding-bottom:12px}
+ .tabnav{display:flex;position:sticky;bottom:0;margin:0 -12px;background:var(--s1);border-top:var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:0 2px;border-radius:14px;border:0;background:transparent}.tabnav button.sel{background:var(--pc)}}
 @media print{body{padding:0;background:#fff;min-height:0}body>*{display:none!important}
 #print{display:block!important}#print img{display:block;width:100%;height:100vh;object-fit:contain;break-after:page}#print img:last-child{break-after:auto}}
 </style>
 <style id="pagecss"></style>
 </head>
 <body>
+<div id="homeBg" hidden></div>
 <header>
  <div id="logo">VibeBooth</div>
  <div class="row"><span id="status"></span>
@@ -139,7 +146,7 @@ body.adm .scr,body.adm header,body.adm #print{display:none!important}body.adm di
 
 <!-- ===== LAYAR PELANGGAN ===== -->
 <section class="scr on" id="home"><div class="hero"><div>
- <h1 id="hi"></h1>
+ <img id="homeLogo" hidden alt="Logo" style="max-height:90px;max-width:60%;margin-bottom:10px"><h1 id="hi"></h1>
  <p id="sub"></p>
  <div class="row"><button class="big p" id="startBtn">Mulai Foto</button><button class="big p" id="qNext" hidden>Mulai giliran berikutnya</button></div><div class="card" id="qBar" hidden></div><div class="card" id="qrQ" hidden style="max-width:230px"></div>
  <div class="row" id="prices"></div></div><div id="fan"></div></div><div class="steps"><div class="step"><b>1. Pilih</b>Paket dan frame</div><div class="step"><b>2. Pose</b>Kamera hitung mundur</div><div class="step"><b>3. Filter</b>Pilih warna favorit</div><div class="step"><b>4. Bawa pulang</b>Cetak dan scan QR</div></div>
@@ -162,14 +169,14 @@ body.adm .scr,body.adm header,body.adm #print{display:none!important}body.adm di
  <div class="row" id="camBar">
   <button class="big p" id="shoot">Mulai sesi foto</button>
   <select id="fl" aria-label="Flash"><option value="screen">Flash layar</option><option value="torch">Flash senter</option><option value="off">Tanpa flash</option></select><select id="timer" aria-label="Timer"><option value="3">3 detik</option><option value="5">5 detik</option><option value="10">10 detik</option></select>
-  <button id="flip">Ganti kamera</button><button id="mirror">Cermin</button>
+  <button id="flip">Ganti kamera</button><button id="mirror">Cermin</button><button id="quickBtn">Tinjau: 5 dtk</button>
   <label class="btn">Unggah<input type="file" id="fileIn" accept="image/*" hidden></label>
   <button id="redo">Ulang semua</button><button class="p" id="done" hidden>Lihat hasil</button>
  </div>
 </section>
 <section class="scr" id="res">
  <div class="row" id="filters"></div>
- <div class="result"><img id="final" alt="Hasil foto"><div><div id="qr"></div><p id="qrSt"></p>
+ <div class="result"><img id="final" alt="Hasil foto"><div><div id="qr"></div><p id="qrSt"></p><p id="qExp"></p><button id="qRenew" hidden>QR baru</button>
   <div class="row"><a class="btn p" id="dl">Unduh</a><button id="printBtn">Cetak</button></div>
   <div class="row"><button data-go="cam">Foto ulang</button><button id="finish">Selesai</button></div></div></div>
 </section>
@@ -184,18 +191,23 @@ body.adm .scr,body.adm header,body.adm #print{display:none!important}body.adm di
   <div class="row"><h2>Panel Admin</h2><button data-close>Tutup</button></div>
   <div class="card" id="order" hidden><b id="orderTx"></b> <button class="p" id="orderOk">Konfirmasi bayar</button></div><h3>Koneksi booth</h3>
   <p>Kode room perangkat ini: <b id="room"></b></p>
-  <div class="row"><input id="code" inputmode="numeric" placeholder="Kode room booth"><button id="connect">Hubungkan</button></div>
+  <div class="row"><input id="code" inputmode="numeric" placeholder="Kode room booth"><button id="connect">Hubungkan</button><button id="pairScan">Pindai QR booth</button></div>
   <p id="connMsg">Tanpa kode, perintah dikirim ke tab/jendela lain di perangkat ini.</p>
   <div class="row"><select id="payM"><option>Tunai</option><option>QRIS</option></select><select id="ppl"><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option></select><input id="vcA" placeholder="Voucher (opsional)"></div><div class="row" id="send"></div><div class="row"><button id="qNextA">Panggil berikutnya</button><button id="qClr">Kosongkan antrian</button><span id="qInfo"></span></div><div class="row"><button class="p" id="remoteShot">Jepret dari admin</button></div>
   <h3>Studio frame</h3>
   <p>PNG transparan: Postcard dan grid 1200×1800 px, Strip 600×1800 px.</p>
   <div class="row"><input id="fName" placeholder="Nama frame"><input id="fTitle" placeholder="Judul, mis. Taman Kota Sore"><select id="fType"><option value="postcard">Postcard</option><option value="strip">Photo Strip</option></select><label>Warna <input type="color" id="fBg" value="#ffffff"></label><input type="file" id="fPng" accept="image/png"><button class="p" id="fSave">Simpan frame</button></div>
   <div class="row" id="fList"></div>
-  <h3>Voucher</h3><div class="row"><input id="vCode" placeholder="Kode"><select id="vType"><option value="%">Persen</option><option value="Rp">Rupiah</option></select><input id="vVal" type="number" min="1" placeholder="Nilai"><input id="vBulk" type="number" min="1" max="100" placeholder="Jumlah kode"><input id="vMax" type="number" min="0" placeholder="Kuota (0=bebas, 1=sekali)"><button class="p" id="vAdd">Tambah</button></div><div class="row" id="vList"></div><h3>Paket, harga, perangkat</h3>
+  <h3>Frame premium</h3><div class="row"><select id="pfSel"></select><input id="pfFee" type="number" min="0" placeholder="Biaya tambahan (Rp)"><button class="p" id="pfAdd">Tambah</button></div><div class="row" id="pfList"></div>
+<h3>Harga akhir pekan dan tautan QR</h3><div class="row"><input id="wkFee" type="number" min="0" placeholder="Tambahan Sabtu-Minggu (Rp)"><input id="linkSec" type="number" min="30" placeholder="Masa berlaku QR (detik)"></div>
+<h3>Voucher</h3><div class="row"><input id="vCode" placeholder="Kode"><select id="vType"><option value="%">Persen</option><option value="Rp">Rupiah</option></select><input id="vVal" type="number" min="1" placeholder="Nilai"><input id="vBulk" type="number" min="1" max="100" placeholder="Jumlah kode"><input id="vMax" type="number" min="0" placeholder="Kuota (0=bebas, 1=sekali)"><button class="p" id="vAdd">Tambah</button></div><div class="row" id="vList"></div><h3>Paket, harga, perangkat</h3>
   <div id="pkgEdit"></div>
   <div class="row"><label><input type="checkbox" id="printer"> Printer aktif</label><label><input type="checkbox" id="kiosk"> Wajib dibuka kasir</label><label><input type="checkbox" id="twin"> Strip kembar di kertas 4×6</label><label><input type="checkbox" id="qrQ2"> QR antrean di layar awal</label><label><input type="checkbox" id="allSeason"> Tampilkan semua frame musiman</label><input id="idleS" type="number" min="0" placeholder="Idle (detik, 0=mati)"></div>
   <div class="row"><input id="place" placeholder="Lokasi di stempel"><input id="newPin" type="password" placeholder="Password baru (opsional)"><button class="p" id="saveCfg">Simpan pengaturan</button></div>
-  <h3>Pesan dan kunci</h3><div class="row"><label>Tambahan per orang ekstra (Rp) <input id="perP" type="number" min="0"></label></div><div class="row"><label>Resolusi kamera <select id="camRes"><option value="hd">HD 720p</option><option value="fhd">Full HD 1080p</option><option value="max">Maksimum</option></select></label></div><div class="row"><label>Suara shutter <select id="shSnd"><option value="klik">Klik kamera</option><option value="retro">Retro (klik ganda)</option><option value="chime">Denting</option><option value="pop">Pop</option><option value="off">Senyap</option></select></label><button id="shTest">Tes suara</button></div>
+  <h3>Tampilan dan logo</h3>
+<div class="row"><label>Tema <select id="thA"><option value="aesthetic">Aesthetic</option><option value="modern">Modern</option><option value="comic">Comic</option><option value="glass">Liquid Glass Lite</option><option value="racing">Racing</option><option value="cinema">Red Cinema</option></select></label><label>Mode <select id="nmA"><option value="auto">Otomatis</option><option value="day">Terang</option><option value="night">Malam</option></select></label></div>
+<div class="row"><label class="btn">Unggah logo<input type="file" id="logoFile" accept="image/*" hidden></label><button id="logoDel">Hapus logo</button><label class="btn">Latar layar awal<input type="file" id="bgFile" accept="image/*,video/*" hidden></label><button id="bgDel">Hapus latar</button></div>
+<h3>Pesan dan kunci</h3><div class="row"><label>Tambahan per orang ekstra (Rp) <input id="perP" type="number" min="0"></label></div><div class="row"><label>Resolusi kamera <select id="camRes"><option value="hd">HD 720p</option><option value="fhd">Full HD 1080p</option><option value="max">Maksimum</option></select></label></div><div class="row"><label>Suara shutter <select id="shSnd"><option value="klik">Klik kamera</option><option value="retro">Retro (klik ganda)</option><option value="chime">Denting</option><option value="pop">Pop</option><option value="off">Senyap</option></select></label><button id="shTest">Tes suara</button></div>
 <div class="row"><input id="thanks" placeholder="Pesan penutup setelah unduh" style="flex:1 1 100%"><input id="cardMsg" placeholder="Pesan kartu ucapan" style="flex:1 1 100%"></div>
 
 <div class="row"><label><input type="checkbox" id="lockK"> Kunci kiosk</label><select id="lockOri"><option value="auto">Orientasi bebas</option><option value="landscape">Kunci lanskap</option><option value="portrait">Kunci potret</option></select><label class="btn">Unggah QRIS<input type="file" id="qFile" accept="image/*" hidden></label></div>
@@ -205,6 +217,7 @@ body.adm .scr,body.adm header,body.adm #print{display:none!important}body.adm di
  </div>
 </dialog>
 <dialog id="cashier"><h2>Password kasir</h2><div class="row"><input id="cpw" type="password" autocomplete="off" placeholder="Password"><button class="p" id="cOk">OK</button><button id="cNo">Batal</button></div><p id="cMsg"></p></dialog>
+<dialog id="pairDlg"><h2>Pairing admin</h2><div id="pairQr" style="background:#fff;color:#000;padding:12px;border-radius:16px;width:240px;margin:auto"></div><p>Kode room: <b id="pairCode"></b></p><p><small>Di admin.html, tekan Pindai QR booth. Jendela ini tertutup otomatis.</small></p><div class="row"><button onclick="this.closest('dialog').close()">Tutup</button></div></dialog>
 <dialog id="scanDlg"><h2>Pindai QR voucher</h2><video id="scanV" playsinline muted style="width:100%;border-radius:16px"></video><p id="scanMsg"></p><div class="row"><button id="scanNo">Tutup</button></div></dialog>
 <dialog id="vqDlg"><h2 id="vqCode"></h2><div id="vqBox" style="background:#fff;color:#000;padding:12px;border-radius:16px;width:260px;margin:auto"></div><div class="row"><button onclick="this.closest('dialog').close()">Tutup</button></div></dialog>
 <dialog id="privacy"><h2>Sebelum mulai</h2><p>Foto kamu diambil untuk dicetak dan diunduh. Foto disimpan di perangkat booth agar bisa diunduh setelah sesi. Dengan melanjutkan, kamu setuju.</p><div class="row"><button class="p" id="privOk">Setuju, mulai</button><button onclick="this.closest('dialog').close()">Batal</button></div></dialog>
@@ -238,7 +251,7 @@ const DEF_PKGS=[{id:'dpost',name:'QR + Postcard',desc:'Digital, 1 foto besar',pr
 {id:'g6',name:'Cetak Group 6 lembar',desc:'QR + 6 lembar cetak',price:65000,copies:6,kind:'free'}];
 const DEF_ADD=[{id:'x1',name:'Extra Print +1 lembar',price:8000,prints:1},{id:'x3',name:'Extra Print +3 lembar',price:20000,prints:3,group:true}];
 if(!cfg.v5){cfg.pkgs=DEF_PKGS;cfg.addons=DEF_ADD;cfg.theme='aesthetic';cfg.v5=1}
-cfg.thanks||='Terima kasih sudah berfoto bersama kami! Sampai jumpa lagi 💛';cfg.card||='Terima kasih sudah mampir! Semoga harimu semanis foto ini.';cfg.lockOri||='auto';cfg.perPerson??=5000;cfg.qrQueue??=true;cfg.shutter||='klik';
+cfg.thanks||='Terima kasih sudah berfoto bersama kami! Sampai jumpa lagi 💛';cfg.card||='Terima kasih sudah mampir! Semoga harimu semanis foto ini.';cfg.lockOri||='auto';cfg.perPerson??=5000;cfg.qrQueue??=true;cfg.weekendFee??=3000;cfg.linkSec??=120;cfg.prem||=[];cfg.shutter||='klik';
 const pub=()=>{const {pin,room,...c}=cfg;return c};
 const POSES=['Peace ✌️ dua jari','Pura-pura kaget 😲','Peluk orang di sebelahmu','Pose hati pakai tangan 🫶','Tos bareng! 🙌','Senyum paling lebar 😁','Gaya sok serius 😎','Lompat kecil, hop!','Tunjuk ke kamera 👉','Ketawa lepas 😂','Pose model, miring sedikit','Bibir manyun 😘'];
 save('vb_cfg',cfg);
@@ -354,7 +367,7 @@ function season(k){try{const t=new Date(),n=(t.getMonth()+1)*100+t.getDate(),p=O
 function pickPose(){const L=POSES_BY[S.people||1];S.usedP=S.usedP||[];let r=L.filter(x=>!S.usedP.includes(x));if(!r.length){S.usedP=[];r=L}const p=r[Math.random()*r.length|0];S.usedP.push(p);return p}
 const vOk=c=>{const v=cfg.vouchers.find(x=>x.code===String(c||'').toUpperCase());return !!v&&(!v.max||(v.used||0)<v.max)};
 const addSum=(k)=>(S.ad||[]).reduce((a,id)=>a+(cfg.addons.find(x=>x.id===id)?.[k]||0),0),copies=()=>S.pkg.copies+addSum('prints');
-function price(){const p=S.pkg.price+addSum('price')+((S.people||1)-1)*(cfg.perPerson||0),v=cfg.vouchers.find(x=>x.code===S.vc);return v?Math.max(0,v.type==='%'?Math.round(p*(1-v.val/100)):p-v.val):p}
+function price(){const p=S.pkg.price+addSum('price')+((S.people||1)-1)*(cfg.perPerson||0)+wk(),v=cfg.vouchers.find(x=>x.code===S.vc);return v?Math.max(0,v.type==='%'?Math.round(p*(1-v.val/100)):p-v.val):p}
 /* Simpan otomatis sesi ke IndexedDB agar tidak hilang saat reload */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('vibebooth',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function idbSet(k,v){try{(await idb()).transaction('k','readwrite').objectStore('k').put(v,k)}catch{}}
@@ -369,10 +382,10 @@ const size=()=>S.count===1||S.count>4?[1200,1800]:[600,1800];
 
 /* ===== B. NAVIGASI & TEMA ===== */
 let screen='home',run=0;
-function go(n){if($('scanDlg').open)scanClose();saveSess();run++;busy=false;$('count').textContent='';screen=n;queueUi();
+function go(n){if($('scanDlg').open)scanClose();saveSess();run++;busy=false;$('count').textContent='';screen=n;queueUi();bgShow();
  document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===n));
  if(n==='cam'){startCam();thumbs();filters();videoFx()}else stopCam();
- if(n==='home'){S.shots=[];S.paid=false;S.pkg=null;S.key='';S.vc=S.pm=S.cap=S.date='';S.ad=[];S.card='';S.people=1;$('vc').value=$('vcMsg').textContent='';home()}}
+ if(n==='home'){S.shots=[];S.paid=false;S.pkg=null;S.key='';S.vc=S.pm=S.cap=S.date='';S.ad=[];S.card='';S.people=1;S.qOn=false;$('vc').value=$('vcMsg').textContent='';home()}}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 /* Mode warna: otomatis (malam 18.00–05.00), terang, atau malam */
 const MODES={auto:'🌓 Otomatis',day:'☀️ Terang',night:'🌙 Malam'};
@@ -383,7 +396,7 @@ setInterval(theme,30000);
 $('theme').value=cfg.theme;$('theme').onchange=e=>{cfg.theme=e.target.value;save('vb_cfg',cfg);theme()};
 theme();
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
-function status(){$('status').textContent=(stream?'🟢 Kamera':'⚪ Kamera siaga')+(conns.size?' | 🟢 Admin':' | ⚪ Admin offline')+(navigator.onLine?'':' | Offline')+` | Room ${cfg.room}`+(cfg.pin?'':' | ⚠ Belum ada password: buka admin.html')}
+function status(){$('status').textContent=(stream?'🟢 Kamera':'⚪ Kamera siaga')+(conns.size?' | 🟢 Admin':' | ⚪ Admin offline')+(navigator.onLine?'':' | Offline')+(cfg.pin?'':' | ⚠ Belum ada password: buka admin.html')}
 addEventListener('online',status);addEventListener('offline',status);
 
 /* Sambutan sesuai jam: [mulai jam, judul, kalimat]. Ubah teksnya di sini. */
@@ -396,7 +409,7 @@ function greet(){const g=GREET.findLast(x=>new Date().getHours()>=x[0]);$('hi').
 setInterval(greet,30000);greet();
 
 /* ===== C. PAKET & LAYOUT ===== */
-function home(){qrQueue();$('prices').innerHTML=cfg.pkgs.map(p=>`<span class="card">${esc(p.name)}<br><b>${rp(p.price)}</b></span>`).join('')}
+function home(){qrQueue();applyBrand();$('prices').innerHTML=cfg.pkgs.map(p=>`<span class="card">${esc(p.name)}<br><b>${rp(p.price)}</b></span>`).join('')}
 /* Contoh pose per mode (1–4 orang) */
 const POSES_BY={1:['Peace ✌️','Pura-pura kaget 😲','Gaya model, miring sedikit','Senyum paling lebar 😁','Tunjuk ke kamera 👉','Pose hati pakai tangan 🫶','Sok cool 😎','Bibir manyun 😘'],
 2:['Peluk bestie 🤗','Tos bareng! 🙌','Saling pandang lalu ketawa','Bersandar punggung','Bikin hati berdua 🫶','Satu kaget, satu santai','Bisik-bisik rahasia','Peace kompak ✌️'],
@@ -404,12 +417,12 @@ const POSES_BY={1:['Peace ✌️','Pura-pura kaget 😲','Gaya model, miring sed
 4:['Dua depan, dua belakang','Berjajar miring seperti domino','Semua tos ke tengah 🙌','Foto keluarga lucu','Kaget, senyum, cool, manyun','Rangkulan satu geng','Lompat bareng!','Pose kotak: empat sudut']};
 function startFlow(){if(Q.length&&!callT)return alert('Ada antrian. Silakan tunggu giliran dipanggil.');if(callT){callT=null;qBroadcast();queueUi()}go('mode');$('modes').innerHTML=[1,2,3,4].map(n=>`<button class="card" data-p="${n}"><b>${n} orang</b>${n>1?'+'+rp((n-1)*cfg.perPerson):'Harga normal'}<br><small>Contoh pose: ${esc(POSES_BY[n][0])}</small></button>`).join('')};
 $('modes').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;S.people=+b.dataset.p;showPkgs()};
-function showPkgs(){go('pkg');const x=(S.people-1)*cfg.perPerson;$('pplNote').textContent=`Mode ${S.people} orang${x?' (+'+rp(x)+')':''}`;
+function showPkgs(){go('pkg');const x=(S.people-1)*cfg.perPerson+wk();$('pplNote').textContent=`Mode ${S.people} orang${x?' (+'+rp(x)+')':''}`;
  $('pkgs').innerHTML=cfg.pkgs.map(p=>`<button class="card" data-id="${p.id}"><b>${esc(p.name)}</b>${esc(p.desc)}<br>${rp(p.price+x)}${p.copies&&!cfg.printer?'<br>Cetak sedang tidak tersedia':''}</button>`).join('');
  $('addons').innerHTML=cfg.printer?cfg.addons.map(a=>`<label class="card"><input type="checkbox" value="${a.id}"> ${esc(a.name)} ${rp(a.price)}${a.group?' (khusus Group)':''}</label>`).join(''):''}
 $('pkgs').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const p=cfg.pkgs.find(x=>x.id===b.dataset.id);if(p.copies&&!cfg.printer)return alert('Cetak sedang tidak tersedia. Pilih paket QR.');choose(p.id)};
 /* choose: paid=true dipakai kasir (sesi sudah dibayar, langsung ke frame). Pelanggan: paket -> bayar -> frame */
-function choose(id,paid,vc,pm,ppl){const p=cfg.pkgs.find(x=>x.id===id);if(!p)return;S.pkg=p;S.paid=!!paid;S.shots=[];S.count=p.kind==='strip'?3:1;S.filter='Normal';S.cap=S.date='';S.pm=pm||'';S.usedP=[];if(paid)S.people=Math.min(4,Math.max(1,+ppl||1));
+function choose(id,paid,vc,pm,ppl){const p=cfg.pkgs.find(x=>x.id===id);if(!p)return;S.pkg=p;S.paid=!!paid;S.shots=[];S.count=p.kind==='strip'?3:1;S.filter='Normal';S.cap=S.date='';S.pm=pm||'';S.usedP=[];S.premPaid={};S.counted=false;if(paid)S.people=Math.min(4,Math.max(1,+ppl||1));
  const sf=builtin.find(f=>f.se&&season(f.se));S.frame=sf?sf.id:'b1';
  if(paid){S.vc=vOk(vc)?String(vc).toUpperCase():'';S.ad=[];record(S.pm);return toLayout()}
  S.ad=[...document.querySelectorAll('#addons input:checked')].map(i=>i.value).filter(i=>{const a=cfg.addons.find(x=>x.id===i);return p.copies&&a&&(!a.group||p.copies>=4)});
@@ -421,9 +434,9 @@ $('payBtns').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;S.pm
  const q=S.pm==='QRIS'&&cfg.qris;$('qrisImg').hidden=!q;if(q)$('qrisImg').src=cfg.qris;
  $('payTxt').textContent=S.pm==='QRIS'?'Scan QRIS, lalu tunggu kasir mengonfirmasi.':'Bayar tunai ke kasir, lalu tunggu konfirmasi.';
  notify({t:'order',txt:`${S.pkg.name} ${rp(price())} via ${S.pm}`})};
-$('payOk').onclick=()=>{$('cpw').value='';$('cMsg').textContent='';$('cashier').showModal()};
-$('cNo').onclick=()=>{$('cpw').blur();$('cashier').close()};
-$('cOk').onclick=()=>{if($('cpw').value!==cfg.pin&&cfg.pin)return $('cMsg').textContent='Password salah.';$('cpw').blur();$('cashier').close();document.activeElement?.blur();confirmPaid()};
+$('payOk').onclick=()=>{cashCb=null;$('cpw').value='';$('cMsg').textContent='';$('cashier').showModal()};
+$('cNo').onclick=()=>{cashCb=null;$('cpw').blur();$('cashier').close()};
+$('cOk').onclick=()=>{if($('cpw').value!==cfg.pin&&cfg.pin)return $('cMsg').textContent='Password salah.';$('cpw').blur();$('cashier').close();document.activeElement?.blur();const cb=cashCb;cashCb=null;cb?cb():confirmPaid()};
 $('cpw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('cOk').click()}};
 function confirmPaid(){if(screen!=='pay')return;S.paid=true;record(S.pm);toLayout()}
 function notify(m){conns.forEach(c=>c.open&&c.send(m));bc?.postMessage(m)}
@@ -434,16 +447,18 @@ function prevBig(){const f=[...builtin,...custom].find(x=>x.id===S.frame);if(f)r
 function layout(){saveSess();$('backLay').textContent=S.paid?'Batal sesi':'Kembali';$('poseEx').innerHTML='<b>Contoh pose:</b> '+POSES_BY[S.people||1].slice(0,5).map(x=>`<span class="card" style="padding:8px 14px">${esc(x)}</span>`).join('');$('cap').value=S.cap||'';$('dt').value=S.date||'';const c=S.pkg.kind==='post'?[1]:S.pkg.kind==='strip'?[3,4,5,6]:[1,2,3,4,5,6];
  $('counts').innerHTML=c.map(n=>`<button class="${n===S.count?'sel':''}" data-n="${n}">${n} foto</button>`).join('');
  $('kind').textContent=isCard()?'Postcard: satu foto besar dengan bingkai artistik.':S.count>4?'Grid 4×6 inci, dua kolom.':'Photo Strip 2×6 inci, vertikal.';$('kind').textContent+=' Total: '+rp(price());
- const list=[...builtin.filter(f=>!f.se||cfg.allSeason||season(f.se)).sort((a,b)=>!!b.se-!!a.se),...custom.filter(f=>f.holes?f.holes.length===S.count:f.type===(isCard()?'postcard':'strip'))];
+ const list=[...builtin.filter(f=>!f.se||cfg.allSeason||season(f.se)).sort((a,b)=>(!!b.se-!!a.se)||((FS()[b.id]||0)-(FS()[a.id]||0))),...custom.filter(f=>f.holes?f.holes.length===S.count:f.type===(isCard()?'postcard':'strip'))];
  if(!list.some(f=>f.id===S.frame))S.frame='b1';
  $('cats').innerHTML=['Semua','Musik','Koran','Bioskop','Netflix','Musiman','Lucu','Retro','Alam','Elegan','Custom'].map(c=>`<button class="${c===(S.cat||'Semua')?'sel':''}" data-c="${c}">${c}</button>`).join('');
  const shown=list.filter(f=>!S.cat||S.cat==='Semua'||(f.c||'Custom')===S.cat);
- $('frames').innerHTML=shown.map(f=>`<button class="${f.id===S.frame?'sel':''}" data-f="${f.id}"><img alt="">${esc(f.name)}</button>`).join('');
+ $('frames').innerHTML=shown.map(f=>`<button class="${f.id===S.frame?'sel':''}" data-f="${f.id}"><img alt="">${topF().has(f.id)?'🔥 ':''}${esc(f.name)}${feeLbl(f)}</button>`).join('');
  render(list.find(f=>f.id===S.frame)||list[0],S.count,SAMPLES,'Normal',.4).then(c=>$('big').src=c.toDataURL());
  shown.forEach(async f=>{const n=S.count,c=await render(f,n,SAMPLES,'Normal',.2),e=document.querySelector(`[data-f="${f.id}"] img`);if(e&&n===S.count)e.src=c.toDataURL()})}
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.cat=b.dataset.c;layout()}};
 $('counts').onclick=e=>{const b=e.target.closest('[data-n]');if(b){S.count=+b.dataset.n;layout()}};
-$('frames').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.frame=b.dataset.f;layout()}};
+$('frames').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=[...builtin,...custom].find(x=>x.id===b.dataset.f),fee=f?frameFee(f):0;
+ if(fee&&!(S.premPaid||{})[f.id]){cashCb=()=>{(S.premPaid||={})[f.id]=1;premRecord(f,fee);S.frame=f.id;layout()};$('cpw').value='';$('cMsg').textContent=`Frame premium ${f.name}: +${rp(fee)}. Minta kasir konfirmasi.`;$('cashier').showModal();return}
+ S.frame=b.dataset.f;layout()};
 $('toCam').onclick=()=>{S.shots=Array(S.count).fill(null);S.slot=null;go('cam')};
 
 /* ===== D. KAMERA ===== */
@@ -474,7 +489,8 @@ async function shoot(){if(screen!=='cam'||busy||$('admin').open)return;const i=n
   if(v==='re'){S.shots[i]=null;thumbs();return shoot()}if(S.shots.includes(null))return shoot();return $('done').onclick()}
  busy=false}
 /* Peninjauan 5 detik tiap foto: ulang atau lanjut otomatis */
-function review(i,my){return new Promise(ok=>{let t=5;const R=$('review'),txt=()=>$('rvT').textContent=S.shots.includes(null)?`Foto ${S.shots.indexOf(null)+1} dalam ${t}`:`Hasil dalam ${t}`;
+let quick=false;$('quickBtn').onclick=()=>{quick=!quick;$('quickBtn').textContent=quick?'Tinjau: lewati':'Tinjau: 5 dtk'};
+function review(i,my){if(quick)return Promise.resolve('go');return new Promise(ok=>{let t=5;const R=$('review'),txt=()=>$('rvT').textContent=S.shots.includes(null)?`Foto ${S.shots.indexOf(null)+1} dalam ${t}`:`Hasil dalam ${t}`;
  $('rvImg').src=S.shots[i];R.hidden=false;txt();const fin=v=>{clearInterval(iv);R.hidden=true;ok(v)};
  const iv=setInterval(()=>{if(my!==run)return fin('x');if(--t<=0)fin('go');else txt()},1000);$('rvRe').onclick=()=>fin('re');$('rvGo').onclick=()=>fin('go')})}
 function addShot(i,d){S.shots[i]=d;S.slot=null;thumbs()}
@@ -584,6 +600,37 @@ function qrQueue(){const el=$('qrQ');if(!cfg.qrQueue||!peer?.open||!location.pro
  const q=qrcode(0,'M');q.addData(`${location.origin}${location.pathname}#q=${peer.id}`);q.make();
  el.innerHTML='<b>Ambil antrean dari HP</b><div style="background:#fff;padding:8px;border-radius:14px;width:150px;margin:8px 0">'+q.createSvgTag({scalable:true})+'</div><small>Scan, lalu ketuk "Ambil nomor"</small>';el.hidden=false}
 
+/* ===== Frame premium, terlaris, harga akhir pekan ===== */
+const FS=()=>load('vb_fstat',{}),topF=()=>{const s=FS();return new Set(Object.keys(s).sort((a,b)=>s[b]-s[a]).slice(0,3).filter(k=>s[k]>0))};
+const frameFee=f=>{const p=cfg.prem||[],m=p.find(x=>x.key==='id:'+f.id)||p.find(x=>x.key==='cat:'+(f.c||'Custom'));return m?m.fee:0},feeLbl=f=>{const x=frameFee(f);return x?` (+${rp(x)})`:''};
+const wk=()=>[0,6].includes(new Date().getDay())?(cfg.weekendFee||0):0;let cashCb=null;
+function premRecord(f,fee){const t=load('vb_tx',[]);t.push({at:Date.now(),name:'Frame premium: '+f.name,price:fee,method:S.pm||'Tunai',vc:''});save('vb_tx',t)}
+function premUi(){$('pfSel').innerHTML=['Musik','Koran','Bioskop','Netflix','Musiman','Lucu','Retro','Alam','Elegan','Custom'].map(c=>`<option value="cat:${c}">Kategori ${c}</option>`).join('')+[...builtin,...custom].map(f=>`<option value="id:${f.id}">${esc(f.name)}</option>`).join('');
+ $('pfList').innerHTML=(cfg.prem||[]).map((p,i)=>{const f=p.key.startsWith('id:')?[...builtin,...custom].find(x=>x.id===p.key.slice(3)):null;return `<button data-pd="${i}">${esc(f?f.name:p.key.replace('cat:','Kategori '))} +${rp(p.fee)} ✕</button>`}).join('')||'Belum ada frame premium.'}
+/* ===== Logo dan latar layar awal ===== */
+function applyBrand(){$('logo').innerHTML=cfg.logo?`<img src="${cfg.logo}" alt="Logo" style="height:44px;display:block">`:'VibeBooth';const l=$('homeLogo');l.hidden=!cfg.logo;if(cfg.logo)l.src=cfg.logo}
+let bgUrl='';
+async function loadBg(){const d=await idbGet('bgmedia'),el=$('homeBg');if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=''}el.innerHTML='';
+ if(d&&d.blob){bgUrl=URL.createObjectURL(d.blob);el.innerHTML=d.type.startsWith('video')?`<video src="${bgUrl}" autoplay muted loop playsinline></video>`:`<img src="${bgUrl}" alt="">`}bgShow()}
+function bgShow(){const on=!!bgUrl&&screen==='home';$('homeBg').hidden=!on;document.body.classList.toggle('hasbg',on)}
+/* ===== Pairing QR (booth: ketuk logo 5x) ===== */
+function showPair(){const c=cfg.room;$('pairCode').textContent=c;if(typeof qrcode!=='undefined'){const q=qrcode(0,'M');q.addData('VIBEBOOTH:'+c);q.make();$('pairQr').innerHTML=q.createSvgTag({scalable:true})}else $('pairQr').textContent=c;
+ $('pairDlg').showModal();clearTimeout(window.pt);window.pt=setTimeout(()=>$('pairDlg').open&&$('pairDlg').close(),60000)}
+/* ===== QR unduh kedaluwarsa ===== */
+function qexp(){const L=cfg.linkSec||120;if(screen!=='res'||!S.keyAt||!S.qOn)return;const left=Math.max(0,L-(Date.now()-S.keyAt)/1000);
+ if(left<=0){$('qr').innerHTML='<p>QR kedaluwarsa.</p>';$('qExp').textContent='';$('qRenew').hidden=false;S.qOn=false;return}
+ $('qExp').textContent=`QR berlaku ${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`}
+setInterval(qexp,1000);$('qRenew').onclick=()=>{S.key=rand();S.keyAt=Date.now();qr()};
+/* ===== Tab admin di bawah (tampilan HP) ===== */
+let atab='Sesi';const TABS=[['Sesi','📱'],['Harga','💰'],['Frame','🖼️'],['Laporan','📊'],['Atur','⚙️']];
+const tabOf=t=>/^Koneksi|^Foto tersimpan/.test(t)?'Sesi':/^Studio|^Frame/.test(t)?'Frame':/^Voucher|^Paket|^Harga/.test(t)?'Harga':/^Transaksi|^Backup/.test(t)?'Laporan':'Atur';
+function tabify(){const P=$('panel');if(!P.dataset||P.dataset.tb)return;P.dataset.tb=1;const kids=[...P.children];kids.shift();const g={};let cur=null;
+ TABS.forEach(([n])=>{const d=document.createElement('div');d.className='tabc';d.dataset.tab=n;g[n]=d});
+ for(const k of kids){if(k.tagName==='H3')cur=tabOf(k.textContent);g[cur||'Sesi'].append(k)}
+ TABS.forEach(([n])=>P.append(g[n]));const nav=document.createElement('div');nav.className='tabnav';
+ nav.innerHTML=TABS.map(([n,i])=>`<button data-tab="${n}">${i}<small>${n}</small></button>`).join('');$('admin').append(nav);
+ nav.onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};showTab(atab)}
+function showTab(n){atab=n;document.querySelectorAll('.tabc').forEach(d=>d.classList.toggle('on',d.dataset.tab===n));document.querySelectorAll('.tabnav button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===n))}
 function inMsg(r){if(r.t==='order')orderIn(r);else $('qInfo').textContent=r.txt}
 /* Contoh foto untuk pratinjau frame */
 function sample(bg){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,600,600);
@@ -596,8 +643,8 @@ async function fan(){await document.fonts.load('700 40px Caveat').catch(()=>{});
  $('fan').innerHTML=a.map(c=>`<img src="${c.toDataURL()}" alt="Contoh photo strip">`).join('')}
 function beep(){try{const a=beep.a||=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch{}}
 function confetti(){for(let i=0;i<70;i++){const e=document.createElement('i');e.className='confetti';e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 85% 60%);animation-delay:${Math.random()*.8}s`;document.body.append(e);setTimeout(()=>e.remove(),3600)}}
-$('done').onclick=async()=>{if(busy)return;go('res');S.key=rand();filters();if(!S.paid){S.paid=true;record()}
- $('printBtn').hidden=!cfg.printer||!copies();qr();await compose();S.gifP=makeGif();confetti()};
+$('done').onclick=async()=>{if(busy)return;go('res');S.key=rand();S.keyAt=Date.now();S.qOn=false;filters();if(!S.paid){S.paid=true;record()}
+ $('printBtn').hidden=!cfg.printer||!copies();qr();await compose();S.gifP=makeGif();confetti();if(!S.counted){S.counted=true;const fs=FS();fs[S.frame]=(fs[S.frame]||0)+1;save('vb_fstat',fs)}};
 function filters(){$('camFilters').innerHTML=$('filters').innerHTML=Object.keys(FILTERS).map(k=>`<button class="${k===S.filter?'sel':''}" data-k="${k}">${k}</button>`).join('')}
 $('filters').onclick=e=>{const b=e.target.closest('[data-k]');if(b){S.filter=b.dataset.k;filters();compose()}};
 $('printBtn').onclick=async()=>{const im=$('final'),strip=im.naturalWidth/im.naturalHeight<.5,twin=strip&&cfg.twin;let src=S.final,n=copies();
@@ -620,7 +667,7 @@ $('rateSkip').onclick=()=>{$('rate').close();go('home')};
 /* ===== F. QR (unduh via WebRTC, perlu halaman di-hosting HTTPS) ===== */
 function qr(){qst();if(!location.protocol.startsWith('http')||!peer?.open||typeof qrcode==='undefined'){$('qr').textContent='QR belum tersedia (perlu hosting HTTPS dan internet). Pakai tombol Unduh.';return}
  const q=qrcode(0,'M');q.addData(`${location.origin}${location.pathname}#dl=${peer.id}.${S.key}`);q.make();
- $('qr').innerHTML=q.createSvgTag({scalable:true})+'<p>Pindai sebelum menekan Selesai.</p>';qst('wait')}
+ $('qr').innerHTML=q.createSvgTag({scalable:true})+'<p>Pindai sebelum menekan Selesai.</p>';qst('wait');S.qOn=true;$('qRenew').hidden=true;qexp()}
 function qst(s){$('qrSt').textContent={wait:'⚪ Menunggu pelanggan scan QR',conn:'🟡 Ada perangkat terhubung…',got:'🟢 Foto diterima pelanggan',saved:'✅ Foto diunduh'}[s]||''}
 
 /* ===== G. SINKRONISASI (BroadcastChannel + PeerJS) ===== */
@@ -628,8 +675,8 @@ let peer=null,out=null;const conns=new Set();
 const bc=window.BroadcastChannel?new BroadcastChannel('vibebooth'):null;
 function command(m){if(m&&!cfg.pin&&typeof m.pin==='string'&&m.pin.length>=6){cfg.pin=m.pin;save('vb_cfg',cfg);status()}
  if(!m||!cfg.pin||m.pin!==cfg.pin)return false;
- if(m.t==='start'){if(screen!=='home'||Q.length||callT)enqueue(m);else choose(m.id,true,m.vc,m.pm,m.ppl)};if(m.t==='shot')shoot();if(m.t==='paid')confirmPaid();if(m.t==='next')nextQ();if(m.t==='qclr'){Q=[];callT=null;save('vb_q',Q);queueUi();qBroadcast()}if(m.t==='clrtx')save('vb_tx',[]);
- if(m.t==='cfg'&&Array.isArray(m.data?.pkgs)){cfg=Object.assign(cfg,m.data,{pin:cfg.pin,room:cfg.room});custom=m.frames||custom;save('vb_cfg',cfg);save('vb_frames',custom)}return true}
+ if(m.t==='start'){if(screen!=='home'||Q.length||callT)enqueue(m);else choose(m.id,true,m.vc,m.pm,m.ppl)};if(m.t==='shot')shoot();if(m.t==='paid')confirmPaid();if(m.t==='bg')idbSet('bgmedia',m.clear?null:{type:m.type,blob:new Blob([m.data],{type:m.type})}).then(loadBg);if(m.t==='next')nextQ();if(m.t==='qclr'){Q=[];callT=null;save('vb_q',Q);queueUi();qBroadcast()}if(m.t==='clrtx')save('vb_tx',[]);
+ if(m.t==='cfg'&&Array.isArray(m.data?.pkgs)){cfg=Object.assign(cfg,m.data,{pin:cfg.pin,room:cfg.room});custom=m.frames||custom;save('vb_cfg',cfg);save('vb_frames',custom);theme();applyBrand()}return true}
 if(bc)bc.onmessage=e=>['order','qinfo'].includes(e.data.t)?inMsg(e.data):command(e.data);
 function orderIn(r){$('order').hidden=false;$('orderTx').textContent='Pesanan: '+r.txt}
 function host(id){if(typeof Peer==='undefined')return;peer=new Peer(id);
@@ -637,7 +684,7 @@ function host(id){if(typeof Peer==='undefined')return;peer=new Peer(id);
  peer.on('error',e=>{if(e.type==='unavailable-id')host();else $('connMsg').textContent='PeerJS: '+e.type+'. Mode lokal tetap berjalan.'});
  peer.on('disconnected',()=>setTimeout(()=>!peer.destroyed&&peer.reconnect(),5000));
  peer.on('connection',c=>{qst('conn');c.on('data',m=>{
-  if(m.t==='get'){if(m.key&&m.key===S.key&&S.final){qst('got');(async()=>{const gif=await S.gifP,items=[{label:'Hasil dengan frame',src:S.final,name:'hasil-frame.jpg'},...S.shots.map((s,i)=>({label:`Foto asli ${i+1}`,src:s,name:`foto-asli-${i+1}.jpg`}))];
+  if(m.t==='get'){if(m.key&&m.key===S.key&&S.final&&Date.now()-S.keyAt<(cfg.linkSec||120)*1000){qst('got');(async()=>{const gif=await S.gifP,items=[{label:'Hasil dengan frame',src:S.final,name:'hasil-frame.jpg'},...S.shots.map((s,i)=>({label:`Foto asli ${i+1}`,src:s,name:`foto-asli-${i+1}.jpg`}))];
    if(gif)items.push({label:'GIF',src:gif,name:'vibebooth.gif'});if(S.card)items.push({label:'Kartu ucapan',src:S.card,name:'kartu-ucapan.jpg'});c.send({items,thanks:cfg.thanks})})()}else c.send({err:1});return}
   if(m.t==='saved'){if(m.key===S.key&&screen==='res'){qst('saved');setTimeout(openRate,800)}return}
   if(m.pin===cfg.pin&&m.t==='last'){idbGet('gal').then(l=>c.send({img:(m.i!=null?l?.[m.i]?.img:S.final)||null}));return}
@@ -661,13 +708,13 @@ $('send').onclick=e=>{const b=e.target.closest('[data-s]');if(b)send({t:'start',
 let taps=0,tapT;
 function openAdmin(){$('pin').value=$('pin2').value='';$('pin2').hidden=!!cfg.pin;$('pinHead').textContent=cfg.pin?'Password Admin':'Buat password admin (min. 6 karakter)';$('pinMsg').textContent='';$('pinBox').hidden=false;$('panel').hidden=true;$('admin').showModal()}
 $('lockBtn').onclick=openAdmin;
-$('logo').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;openAdmin()}};
+$('logo').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;window.ADMIN?openAdmin():showPair()}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$('admin').close();if(screen==='home')home()});
-$('pinOk').onclick=()=>{const v=$('pin').value;if(!cfg.pin){if(v.length<6||v!==$('pin2').value)return $('pinMsg').textContent='Minimal 6 karakter dan kedua isian harus sama.';cfg.pin=v;save('vb_cfg',cfg)}else if(v!==cfg.pin)return $('pinMsg').textContent='Password salah.';$('pinBox').hidden=true;$('panel').hidden=false;admin()};
+$('pinOk').onclick=()=>{const v=$('pin').value;if(!cfg.pin){if(v.length<6||v!==$('pin2').value)return $('pinMsg').textContent='Minimal 6 karakter dan kedua isian harus sama.';cfg.pin=v;save('vb_cfg',cfg)}else if(v!==cfg.pin)return $('pinMsg').textContent='Password salah.';$('pinBox').hidden=true;$('panel').hidden=false;tabify();admin()};
 function admin(){
  $('send').innerHTML=cfg.pkgs.map(p=>`<button data-s="${p.id}">Kirim sesi: ${esc(p.name)}</button>`).join('');
  $('pkgEdit').innerHTML=cfg.pkgs.map((p,i)=>`<div class="row"><input data-name="${i}" value="${esc(p.name)}"><input type="number" min="0" data-price="${i}" value="${p.price}"></div>`).join('')+'<b>Add-on</b>'+cfg.addons.map((a,i)=>`<div class="row"><span>${esc(a.name)}</span><input type="number" min="0" data-ap="${i}" value="${a.price}"></div>`).join('');
- $('thanks').value=cfg.thanks;$('cardMsg').value=cfg.card;$('lockOri').value=cfg.lockOri;$('lockK').checked=!!cfg.lockKiosk;$('perP').value=cfg.perPerson;$('camRes').value=cfg.camRes||'fhd';$('shSnd').value=cfg.shutter||'klik';gal();
+ $('thanks').value=cfg.thanks;$('cardMsg').value=cfg.card;$('lockOri').value=cfg.lockOri;$('lockK').checked=!!cfg.lockKiosk;$('perP').value=cfg.perPerson;$('camRes').value=cfg.camRes||'fhd';$('shSnd').value=cfg.shutter||'klik';$('thA').value=cfg.theme;$('nmA').value=cfg.mode||'auto';$('wkFee').value=cfg.weekendFee;$('linkSec').value=cfg.linkSec;premUi();gal();
  $('printer').checked=cfg.printer;$('kiosk').checked=cfg.kiosk;$('place').value=cfg.place;$('twin').checked=cfg.twin;$('qrQ2').checked=cfg.qrQueue;$('allSeason').checked=cfg.allSeason;$('idleS').value=cfg.idle;
  $('fList').innerHTML=custom.map(f=>`<button data-del="${f.id}">Hapus ${esc(f.name)}</button>`).join('');
  const today=load('vb_tx',[]).filter(t=>new Date(t.at).toDateString()===new Date().toDateString());
@@ -677,7 +724,7 @@ function admin(){
  const fb=load('vb_fb',[]),rt=fb.filter(f=>f.stars);$('fbSum').textContent=fb.length?`Rating rata-rata ${(rt.reduce((a,f)=>a+f.stars,0)/rt.length||0).toFixed(1)} dari ${fb.length} masukan. Terbaru: `+(fb.slice(-3).map(f=>f.text).filter(Boolean).join(' | ')||'-'):'Belum ada masukan.'}
 $('saveCfg').onclick=()=>{cfg.pkgs.forEach((p,i)=>{p.price=Math.max(0,+document.querySelector(`[data-price="${i}"]`).value||0);p.name=document.querySelector(`[data-name="${i}"]`).value||p.name});
  cfg.addons.forEach((a,i)=>a.price=Math.max(0,+document.querySelector(`[data-ap="${i}"]`).value||0));
- cfg.thanks=$('thanks').value;cfg.card=$('cardMsg').value;cfg.lockOri=$('lockOri').value;cfg.lockKiosk=$('lockK').checked;cfg.perPerson=Math.max(0,+$('perP').value||0);cfg.camRes=$('camRes').value;cfg.shutter=$('shSnd').value;
+ cfg.thanks=$('thanks').value;cfg.card=$('cardMsg').value;cfg.lockOri=$('lockOri').value;cfg.lockKiosk=$('lockK').checked;cfg.perPerson=Math.max(0,+$('perP').value||0);cfg.camRes=$('camRes').value;cfg.shutter=$('shSnd').value;cfg.theme=$('thA').value;cfg.mode=$('nmA').value;theme();cfg.weekendFee=Math.max(0,+$('wkFee').value||0);cfg.linkSec=Math.max(30,+$('linkSec').value||120);
  cfg.printer=$('printer').checked;cfg.kiosk=$('kiosk').checked;cfg.place=$('place').value;cfg.twin=$('twin').checked;cfg.qrQueue=$('qrQ2').checked;cfg.allSeason=$('allSeason').checked;cfg.idle=Math.max(0,+$('idleS').value||0);
  const np=$('newPin').value;if(np&&np.length<6)return alert('Password minimal 6 karakter.');if(np)cfg.pin=np;
  $('newPin').value='';if(save('vb_cfg',cfg)){admin();alert('Pengaturan disimpan.');home()}};
@@ -723,7 +770,7 @@ $('vAdd').onclick=()=>{const base=$('vCode').value.trim().toUpperCase(),n=+$('vV
  made.forEach(c=>cfg.vouchers.push({code:c,type:t,val:n,used:0,max:mx}));save('vb_cfg',cfg);$('vCode').value=$('vVal').value='';$('vBulk').value='';
  if(k>1)alert(made.length+' voucher dibuat:\n'+made.join('\n'));admin()};
 /* Pindai QR voucher (BarcodeDetector, cadangan jsQR) */
-let scanStream=null,scanTimer=null;
+let scanStream=null,scanTimer=null,scanMode='voucher';
 async function scanOpen(){$('scanDlg').showModal();$('scanMsg').textContent='Arahkan QR voucher ke kamera';const det=window.BarcodeDetector?new BarcodeDetector({formats:['qr_code']}):null;
  if(!det&&!window.jsQR)return $('scanMsg').textContent='Perangkat ini belum mendukung pemindaian QR. Ketik kodenya.';
  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});$('scanV').srcObject=scanStream;await $('scanV').play()}catch{return $('scanMsg').textContent='Kamera tidak bisa dibuka.'}
@@ -732,9 +779,10 @@ async function scanOpen(){$('scanDlg').showModal();$('scanMsg').textContent='Ara
   try{if(det){const r=await det.detect(v);txt=r[0]?.rawValue||''}else{cv.width=v.videoWidth/2;cv.height=v.videoHeight/2;cx.drawImage(v,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height),q=jsQR(d.data,d.width,d.height);txt=q?.data||''}}catch{}
   if(txt)scanGot(txt)},400)}
 function scanClose(){clearInterval(scanTimer);scanStream?.getTracks().forEach(t=>t.stop());scanStream=null;$('scanV').srcObject=null;if($('scanDlg').open)$('scanDlg').close()}
-function scanGot(txt){const c=String(txt).trim().toUpperCase().replace(/^VOUCHER[:=]/,'').replace(/^.*[#?&]V=/,'');
+function scanGot(txt){if(scanMode==='pair'){const m=/^VIBEBOOTH:(\d{6})$/.exec(String(txt).trim());if(m){scanClose();$('code').value=m[1];$('connect').click()}else $('scanMsg').textContent='QR ini bukan dari booth.';return}
+ const c=String(txt).trim().toUpperCase().replace(/^VOUCHER[:=]/,'').replace(/^.*[#?&]V=/,'');
  if(vOk(c)){S.vc=c;$('vc').value=c;$('vcMsg').textContent='Voucher dipakai ✓';scanClose()}else $('scanMsg').textContent='Voucher tidak valid atau kuota habis: '+c.slice(0,20)}
-$('scanBtn').onclick=scanOpen;$('scanNo').onclick=scanClose;
+$('scanBtn').onclick=()=>{scanMode='voucher';scanOpen()};$('pairScan').onclick=()=>{scanMode='pair';facing='environment';scanOpen()};$('scanNo').onclick=scanClose;
 function vqShow(c,title){$('vqCode').textContent=(title?title+': ':'')+c;if(typeof qrcode!=='undefined'){const q=qrcode(0,'M');q.addData('VOUCHER:'+c);q.make();$('vqBox').innerHTML=q.createSvgTag({scalable:true})}else $('vqBox').textContent=c;$('vqDlg').showModal()}
 $('vList').addEventListener('click',e=>{const c=e.target.dataset.vq;if(c)vqShow(c)});
 /* Suara shutter */
@@ -743,6 +791,12 @@ let sac;function shutterSnd(k){k=k||cfg.shutter||'klik';if(k==='off')return;try{
  tone=(at,fr,dur,g0)=>{const o=sac.createOscillator(),g=sac.createGain();o.frequency.value=fr;g.gain.setValueAtTime(g0,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+dur);o.connect(g).connect(sac.destination);o.start(t+at);o.stop(t+at+dur)};
  if(k==='klik')burst(0,.05,2500,1.2,.9);else if(k==='retro'){burst(0,.04,1200,2,.9);burst(.07,.06,700,2,.9)}else if(k==='chime'){tone(0,880,.25,.2);tone(.12,1320,.3,.2)}else if(k==='pop')tone(0,600,.12,.3)}catch{}}
 $('shTest').onclick=()=>shutterSnd($('shSnd').value);
+$('pfAdd').onclick=()=>{const fee=Math.max(0,+$('pfFee').value||0);if(!fee)return alert('Isi biaya tambahan.');const key=$('pfSel').value;cfg.prem=(cfg.prem||[]).filter(p=>p.key!==key);cfg.prem.push({key,fee});save('vb_cfg',cfg);$('pfFee').value='';premUi()};
+$('pfList').onclick=e=>{const i=e.target.dataset.pd;if(i!=null){cfg.prem.splice(+i,1);save('vb_cfg',cfg);premUi()}};
+$('logoFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e5)return alert('Logo maksimal 600 KB.');const r=new FileReader();r.onload=()=>{cfg.logo=r.result;save('vb_cfg',cfg);applyBrand();alert('Logo tersimpan. Tekan Kirim pengaturan ke booth.')};r.readAsDataURL(f)};
+$('logoDel').onclick=()=>{delete cfg.logo;save('vb_cfg',cfg);applyBrand()};
+$('bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>25e6)return alert('Maksimal 25 MB.');await idbSet('bgmedia',{type:f.type,blob:f});send({t:'bg',data:await f.arrayBuffer(),type:f.type});alert('Latar tersimpan'+(out?.open?' dan dikirim ke booth.':'. Jika booth di perangkat lain, hubungkan dulu lalu unggah ulang.'))};
+$('bgDel').onclick=async()=>{await idbSet('bgmedia',null);send({t:'bg',clear:1});loadBg()};
 /* Idle: kembali ke layar awal */
 let last=Date.now();['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{last=Date.now();$('idle').hidden=true;if(locked()&&!document.fullscreenElement&&!$('admin').open&&!document.querySelector('dialog[open]')&&Date.now()-(window.kt||0)>3000){window.kt=Date.now();kioskOn()}}));
 setInterval(()=>{const T=cfg.idle;if(!T||screen==='home'||busy||document.body.classList.contains('adm')||$('admin').open)return;const s=T-(Date.now()-last)/1000;
@@ -761,7 +815,7 @@ function drawG(i){const it=ITEMS[i];$('gv').src=it.src;$('gv').hidden=$('gDl').h
  $('gt').innerHTML=ITEMS.map((x,j)=>`<button data-j="${j}" class="${j===i?'sel':''}" style="flex:none;min-height:72px;padding:6px"><img src="${x.src}" style="height:60px;border-radius:6px" alt="${esc(x.label)}"></button>`).join('')}
 $('gt').onclick=e=>{const b=e.target.closest('[data-j]');if(b)drawG(+b.dataset.j)};
 function download(){const [id,key]=location.hash.slice(4).split('.');
- document.querySelector('header').hidden=true;go('get');const fail=()=>$('getMsg').textContent='Foto tidak tersedia. Pastikan layar hasil di booth masih terbuka, lalu pindai lagi.';
+ document.querySelector('header').hidden=true;go('get');const fail=()=>$('getMsg').textContent='Foto tidak tersedia. Pastikan layar hasil di booth masih terbuka dan QR belum kedaluwarsa, lalu pindai lagi.';
  if(typeof Peer==='undefined')return fail();const p=new Peer();p.on('error',fail);
  p.on('open',()=>{const c=p.connect(id);c.on('open',()=>c.send({t:'get',key}));
   c.on('data',r=>{if(!r.items)return fail();ITEMS=r.items;$('getMsg').textContent='Pilih yang mau diunduh';drawG(0);
@@ -770,7 +824,7 @@ function download(){const [id,key]=location.hash.slice(4).split('.');
 $('room').textContent=cfg.room;
 if(location.hash.startsWith('#dl='))download();else if(location.hash.startsWith('#q='))qpage();
 else if(window.ADMIN){document.body.classList.add('adm');host('vibebooth-'+cfg.room);openAdmin()} /* Web admin terpisah: index.html#admin */
-else{home();fan();status();host('vibebooth-'+cfg.room);restore();queueUi()}
+else{home();fan();status();host('vibebooth-'+cfg.room);restore();queueUi();loadBg()}
 </script>
 </body>
 </html>
