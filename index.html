@@ -4,6 +4,7 @@
 <script>window.ADMIN=1</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="only light">
 <title>VibeBooth Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Bricolage+Grotesque:wght@800&family=Caveat:wght@700&family=Playfair+Display:ital,wght@0,600;1,600&family=Space+Grotesk:wght@700&family=Bangers&family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
@@ -256,7 +257,7 @@ const DEF_PKGS=[{id:'dpost',name:'QR + Postcard',desc:'Digital, 1 foto besar',pr
 const DEF_ADD=[{id:'x1',name:'Extra Print +1 lembar',price:8000,prints:1},{id:'x3',name:'Extra Print +3 lembar',price:20000,prints:3,group:true}];
 if(!cfg.v5){cfg.pkgs=DEF_PKGS;cfg.addons=DEF_ADD;cfg.theme='aesthetic';cfg.v5=1}
 cfg.thanks||='Terima kasih sudah berfoto bersama kami! Sampai jumpa lagi 💛';cfg.card||='Terima kasih sudah mampir! Semoga harimu semanis foto ini.';cfg.lockOri||='auto';cfg.perPerson??=5000;cfg.qrQueue??=true;cfg.weekendFee??=3000;cfg.linkSec??=120;cfg.prem||=[];cfg.shutter||='klik';
-const pub=()=>{const {pin,room,...c}=cfg;return c};
+const pub=()=>{const {pin,room,...c}=cfg;return {logo:'',...c}};
 const POSES=['Peace ✌️ dua jari','Pura-pura kaget 😲','Peluk orang di sebelahmu','Pose hati pakai tangan 🫶','Tos bareng! 🙌','Senyum paling lebar 😁','Gaya sok serius 😎','Lompat kecil, hop!','Tunjuk ke kamera 👉','Ketawa lepas 😂','Pose model, miring sedikit','Bibir manyun 😘'];
 save('vb_cfg',cfg);
 const builtin=[
@@ -610,7 +611,7 @@ function nextQ(){if(screen!=='home'||!Q.length)return;const e=Q.shift();save('vb
  if(e.ticket){callT=e;notify({t:'qinfo',txt:`Tiket #${e.no} dipanggil, sisa ${Q.length}`});queueUi();qBroadcast();return}
  callT=null;choose(e.id,true,e.vc,e.pm,e.ppl);notify({t:'qinfo',txt:`Sekarang giliran #${e.no}, sisa ${Q.length}`});qBroadcast()}
 function qrQueue(){const el=$('qrQ');if(!cfg.qrQueue||!peer?.open||!location.protocol.startsWith('http')||typeof qrcode==='undefined'||window.ADMIN){el.hidden=true;return}
- const q=qrcode(0,'M');q.addData(`${location.origin}${location.pathname}#q=${peer.id}`);q.make();
+ const q=qrcode(0,'M');q.addData(`${new URL('c.html',location.href).href}#q=${peer.id}`);q.make();
  el.innerHTML='<b>Ambil antrean dari HP</b><div style="background:#fff;padding:8px;border-radius:14px;width:150px;margin:8px 0">'+q.createSvgTag({scalable:true})+'</div><small>Scan, lalu ketuk "Ambil nomor"</small>';el.hidden=false}
 
 /* ===== Frame premium, terlaris, harga akhir pekan ===== */
@@ -682,7 +683,7 @@ $('rateSkip').onclick=()=>{$('rate').close();go('home')};
 
 /* ===== F. QR (unduh via WebRTC, perlu halaman di-hosting HTTPS) ===== */
 function qr(){qst();if(!location.protocol.startsWith('http')||!peer?.open||typeof qrcode==='undefined'){$('qr').textContent='QR belum tersedia (perlu hosting HTTPS dan internet). Pakai tombol Unduh.';return}
- const q=qrcode(0,'M');q.addData(`${location.origin}${location.pathname}#dl=${peer.id}.${S.key}`);q.make();
+ const q=qrcode(0,'M');q.addData(`${new URL('c.html',location.href).href}#dl=${peer.id}.${S.key}`);q.make();
  $('qr').innerHTML=q.createSvgTag({scalable:true})+'<p>Pindai sebelum menekan Selesai.</p>';qst('wait');S.qOn=true;$('qRenew').hidden=true;qexp()}
 function qst(s){$('qrSt').textContent={wait:'⚪ Menunggu pelanggan scan QR',conn:'🟡 Ada perangkat terhubung…',got:'🟢 Foto diterima pelanggan',saved:'✅ Foto diunduh'}[s]||''}
 
@@ -691,7 +692,7 @@ let peer=null,out=null;const conns=new Set();
 const bc=window.BroadcastChannel?new BroadcastChannel('vibebooth'):null;
 function command(m){if(m&&!cfg.pin&&typeof m.pin==='string'&&m.pin.length>=6){cfg.pin=m.pin;save('vb_cfg',cfg);status()}
  if(!m||!cfg.pin||m.pin!==cfg.pin)return false;
- if(m.t==='start'){if(screen!=='home'||Q.length||callT)enqueue(m);else choose(m.id,true,m.vc,m.pm,m.ppl)};if(m.t==='shot')shoot();if(m.t==='paid')confirmPaid();if(m.t==='bg')idbSet('bgmedia',m.clear?null:{type:m.type,blob:new Blob([m.data],{type:m.type})}).then(loadBg);if(m.t==='next')nextQ();if(m.t==='qclr'){Q=[];callT=null;save('vb_q',Q);queueUi();qBroadcast()}if(m.t==='clrtx')save('vb_tx',[]);
+ if(m.t==='start'){if(screen!=='home'||Q.length||callT)enqueue(m);else choose(m.id,true,m.vc,m.pm,m.ppl)};if(m.t==='shot')shoot();if(m.t==='paid')confirmPaid();if(m.t==='bg')idbSet('bgmedia',m.clear?null:{type:m.type,blob:new Blob([m.data],{type:m.type})}).then(loadBg);if(m.t==='logo'){cfg.logo=m.data||'';save('vb_cfg',cfg);applyBrand()}if(m.t==='next')nextQ();if(m.t==='qclr'){Q=[];callT=null;save('vb_q',Q);queueUi();qBroadcast()}if(m.t==='clrtx')save('vb_tx',[]);
  if(m.t==='cfg'&&Array.isArray(m.data?.pkgs)){const pcm=cfg.camMatch;cfg=Object.assign(cfg,m.data,{pin:cfg.pin,room:cfg.room});custom=m.frames||custom;save('vb_cfg',cfg);save('vb_frames',custom);theme();applyBrand();applyDisplay();if(cfg.camMatch!==pcm){devId='';save('vb_cam','')}}return true}
 if(bc)bc.onmessage=e=>['order','qinfo'].includes(e.data.t)?inMsg(e.data):command(e.data);
 function orderIn(r){$('order').hidden=false;$('orderTx').textContent='Pesanan: '+r.txt}
@@ -809,13 +810,14 @@ let sac;function shutterSnd(k){k=k||cfg.shutter||'klik';if(k==='off')return;try{
 $('shTest').onclick=()=>shutterSnd($('shSnd').value);
 $('pfAdd').onclick=()=>{const fee=Math.max(0,+$('pfFee').value||0);if(!fee)return alert('Isi biaya tambahan.');const key=$('pfSel').value;cfg.prem=(cfg.prem||[]).filter(p=>p.key!==key);cfg.prem.push({key,fee});save('vb_cfg',cfg);$('pfFee').value='';premUi()};
 $('pfList').onclick=e=>{const i=e.target.dataset.pd;if(i!=null){cfg.prem.splice(+i,1);save('vb_cfg',cfg);premUi()}};
-$('logoFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e5)return alert('Logo maksimal 600 KB.');const r=new FileReader();r.onload=()=>{cfg.logo=r.result;save('vb_cfg',cfg);applyBrand();alert('Logo tersimpan. Tekan Kirim pengaturan ke booth.')};r.readAsDataURL(f)};
-$('logoDel').onclick=()=>{delete cfg.logo;save('vb_cfg',cfg);applyBrand()};
+const sentMsg=(what)=>alert(what+(out?.open?' dan dikirim ke booth.':'. Jika booth di perangkat lain, hubungkan dulu lalu ulangi.'));
+$('logoFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e5)return alert('Logo maksimal 600 KB.');const r=new FileReader();r.onload=()=>{cfg.logo=r.result;save('vb_cfg',cfg);applyBrand();send({t:'logo',data:cfg.logo});sentMsg('Logo tersimpan')};r.readAsDataURL(f)};
+$('logoDel').onclick=()=>{cfg.logo='';save('vb_cfg',cfg);applyBrand();send({t:'logo',data:''});sentMsg('Logo dihapus')};
 $('bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>25e6)return alert('Maksimal 25 MB.');await idbSet('bgmedia',{type:f.type,blob:f});send({t:'bg',data:await f.arrayBuffer(),type:f.type});alert('Latar tersimpan'+(out?.open?' dan dikirim ke booth.':'. Jika booth di perangkat lain, hubungkan dulu lalu unggah ulang.'))};
-$('bgDel').onclick=async()=>{await idbSet('bgmedia',null);send({t:'bg',clear:1});loadBg()};
+$('bgDel').onclick=async()=>{await idbSet('bgmedia',null);send({t:'bg',clear:1});loadBg();sentMsg('Latar dihapus')};
 /* Idle: kembali ke layar awal */
 let last=Date.now();['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{last=Date.now();$('idle').hidden=true;if(locked()&&!document.fullscreenElement&&!$('admin').open&&!document.querySelector('dialog[open]')&&Date.now()-(window.kt||0)>3000){window.kt=Date.now();kioskOn()}}));
-setInterval(()=>{const T=cfg.idle;if(!T||screen==='home'||busy||document.body.classList.contains('adm')||$('admin').open)return;const s=T-(Date.now()-last)/1000;
+setInterval(()=>{const T=cfg.idle;if(!T||window.CUSTOMER||/^#(dl|q)=/.test(location.hash)||screen==='home'||busy||document.body.classList.contains('adm')||$('admin').open)return;const s=T-(Date.now()-last)/1000;
  if(s<=0){$('idle').hidden=true;if($('rate').open)$('rate').close();go('home')}else if(s<=10){$('idle').hidden=false;$('idleN').textContent=Math.ceil(s)}},1000);
 
 /* ===== I. START ===== */
