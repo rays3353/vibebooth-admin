@@ -126,9 +126,10 @@ body.adm .scr,body.adm header{display:none!important}body.adm dialog{width:min(9
 #homeBg{position:fixed;inset:0;z-index:-1}#homeBg[hidden]{display:none}#homeBg img,#homeBg video{width:100%;height:100%;object-fit:cover}#homeBg::after{content:'';position:absolute;inset:0;background:#0007}
 body.hasbg #home{color:#fff;text-shadow:0 2px 12px #000a}
 .tabnav{display:none}
-@media(max-width:800px){body.adm dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:12px 12px 0;margin:0}.tabc{display:none}.tabc.on{display:block;padding-bottom:12px}
- .tabnav{display:flex;position:sticky;bottom:0;margin:0 -12px;background:var(--s1);border-top:var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
- .tabnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:0 2px;border-radius:14px;border:0;background:transparent}.tabnav button.sel{background:var(--pc)}}
+@media(max-width:800px){body.adm dialog[open]{display:flex;flex-direction:column}body.adm #panel{flex:1 0 auto}
+ body.adm dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:12px 12px 0;margin:0}.tabc{display:none}.tabc.on{display:block;padding-bottom:12px}
+ .tabnav{display:flex;position:sticky;bottom:0;margin:auto -12px 0;background:var(--s1);border-top:var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:0 2px;border-radius:14px;border:0;background:transparent}.tabnav button.sel{background:var(--pc);outline:0;box-shadow:inset 0 0 0 2px var(--p)}}
 body{margin:var(--ov,0px)}
 #bye,#closed{position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--tx);display:grid;place-items:center;text-align:center;font-size:2rem;padding:24px}#bye[hidden],#closed[hidden]{display:none}
 #wall h3{margin:14px 0 4px}
@@ -146,6 +147,12 @@ body{margin:var(--ov,0px)}
 #bye,#closed,#ticketPop{position:fixed;inset:0;z-index:31;background:var(--bg);color:var(--tx);display:grid;place-items:center;text-align:center;font-size:2rem;padding:24px}#ticketPop[hidden]{display:none}
 #addDet summary{font-weight:700;margin:12px 0;cursor:pointer}
 .payNote{opacity:.85;font-size:.95rem}
+/* Toggle hidup/mati di panel admin */
+#admin input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:28px;min-height:0;padding:0;margin:0;border-radius:14px;border:1px solid #8887;background:var(--s2);position:relative;flex:none;cursor:pointer;vertical-align:middle;transition:background .2s}
+#admin input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}
+#admin input[type=checkbox]:checked{background:#2fa85f;border-color:#2fa85f}#admin input[type=checkbox]:checked::after{transform:translateX(20px)}
+#admin input[type=checkbox]:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+#admin label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 @media print{body{padding:0;background:#fff;min-height:0}body>*{display:none!important}
 #print{display:block!important}#print img{display:block;width:100%;height:100vh;object-fit:contain;break-after:page}#print img:last-child{break-after:auto}}
 </style>
@@ -866,7 +873,7 @@ $('logo').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$('admin').close();if(screen==='home')home()});
 $('thA').onchange=$('nmA').onchange=()=>send({t:'theme',theme:$('thA').value,mode:$('nmA').value});
 $('pinOk').onclick=()=>{const v=$('pin').value;if(!cfg.pin){if(v.length<6||v!==$('pin2').value)return $('pinMsg').textContent='Minimal 6 karakter dan kedua isian harus sama.';cfg.pin=v;save('vb_cfg',cfg)}else if(v!==cfg.pin)return $('pinMsg').textContent='Password salah.';$('pinBox').hidden=true;$('panel').hidden=false;tabify();admin()};
-function admin(){
+function admin(){document.querySelectorAll('#admin input[type=checkbox]').forEach(i=>i.setAttribute('role','switch'));
  $('send').innerHTML=cfg.pkgs.map(p=>`<button data-s="${p.id}">Kirim sesi: ${esc(p.name)}</button>`).join('');
  $('pkgEdit').innerHTML=cfg.pkgs.map((p,i)=>`<div class="row"><input data-name="${i}" value="${esc(p.name)}"><input type="number" min="0" data-price="${i}" value="${p.price}"></div>`).join('')+'<b>Add-on</b>'+cfg.addons.map((a,i)=>`<div class="row"><span>${esc(a.name)}</span><input type="number" min="0" data-ap="${i}" value="${a.price}"><button data-ad="${i}" aria-label="Hapus add-on">✕</button></div>`).join('');
  $('thanks').value=cfg.thanks;$('cardMsg').value=cfg.card;$('lockOri').value=cfg.lockOri;$('lockK').checked=!!cfg.lockKiosk;$('perP').value=cfg.perPerson;$('camRes').value=cfg.camRes||'fhd';$('shSnd').value=cfg.shutter||'klik';if(!sndBuf)loadSnd();$('camMatch').value=cfg.camMatch||'';$('camMirror').value=cfg.camMirror||'auto';$('uiScale').value=cfg.uiScale||100;$('overscan').value=cfg.overscan||0;dispInfo();$('thA').value=cfg.theme;$('logoName').value=cfg.logoName||'VibeBooth';$('logoCol').value=cfg.logoCol||'#e0597b';logoUi();$('nmA').value=cfg.mode||'auto';$('wkFee').value=cfg.weekendFee;$('prMode').value=cfg.printMode;$('paper').value=cfg.paper;$('batClose').value=cfg.batClose;$('wallOn').checked=cfg.wall;$('roomEv').value=cfg.roomEvery||'day';$('tkOn').checked=cfg.localTicket;$('tkKey').value=cfg.ticketKey||'';$('privOn').checked=cfg.privacy!==false;$('payGate').checked=!!cfg.payGate;txUi();pjobsUi();$('linkSec').value=cfg.linkSec;premUi();gal();
